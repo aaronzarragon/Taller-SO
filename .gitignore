@@ -1,0 +1,12 @@
+# Binarios compilados
+*.exe
+*.o
+
+# Instalador de w64devkit (se descarga desde Drive)
+*.7z
+Taller_1/
+
+# Configuración local del editor y del sistema
+.vscode/
+Thumbs.db
+desktop.ini

@@ -56,13 +56,31 @@ void* HiloB(void* arg) {
 void* HiloC(void* arg) {
     int cifra1 = 0, cifra2 = 0;
 
-    // TO-DO --- PARTE 1: Procesar Cifra 1 ---
-    
+    // --- PARTE 1: Procesar Cifra 1 ---
+    // Esperar a que Hilo A escriba Cifra 1 en la variable compartida
+    sem_wait(&semA_C);
 
-    // TO-DO Dar paso a Hilo B
+    // Leer Cifra 1 con exclusión mutua y limpiar la variable compartida
+    pthread_mutex_lock(&mutex_variable);
+    cifra1 = variable_compartida;
+    variable_compartida = 0; // Limpiar para que Hilo B pueda escribir Cifra 2
+    pthread_mutex_unlock(&mutex_variable);
 
-    // TO-DO --- PARTE 2: Procesar Cifra 2 y Consolidar ---
+    printf("[Hilo C - Dev: Carlos La Verde] Cifra 1 recibida de Hilo A: %d\n", cifra1);
 
+    // Dar paso a Hilo B: notificar que la variable fue leída y limpiada
+    sem_post(&semC_B);
+
+    // --- PARTE 2: Procesar Cifra 2 y Consolidar ---
+    // Esperar a que Hilo B escriba Cifra 2 en la variable compartida
+    sem_wait(&semB_C);
+
+    // Leer Cifra 2 con exclusión mutua
+    pthread_mutex_lock(&mutex_variable);
+    cifra2 = variable_compartida;
+    pthread_mutex_unlock(&mutex_variable);
+
+    printf("[Hilo C - Dev: Carlos La Verde] Cifra 2 recibida de Hilo B: %d\n", cifra2);
 
     // Renderizado final
     printf("\n================ RENDERIZADO DE RESULTADOS ================\n");

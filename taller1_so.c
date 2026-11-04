@@ -30,15 +30,14 @@ void* HiloA(void* arg) {
     return NULL;
 }
 
-// --- INTEGRANTE 2: Hilo B ---
 // --- INTEGRANTE 2 (Sebastianno Verrocchi): Hilo B ---
 void* HiloB(void* arg) {
     int cifra_b = 27;
 
-    printf("[Hilo B - Dev: Sebastianno Verrocchi] Paso 1: Iniciando, esperando a Hilo C...\n");
-
     // Esperar a que Hilo C haya leído Cifra 1 y limpiado la variable
     sem_wait(&semC_B);
+
+    printf("[Hilo B - Dev: Sebastianno Verrocchi] Paso 1: Iniciando, esperando a Hilo C...\n");
 
     // Proteger escritura con Mutex y actualizar variable compartida
     pthread_mutex_lock(&mutex_variable);

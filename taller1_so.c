@@ -18,11 +18,15 @@ sem_t semB_C; // Notifica a C que B escribió Cifra 2
 // --- INTEGRANTE 1: Hilo A ---
 void* HiloA(void* arg) {
     int cifra_a = 15;
-    
-    // TO-DO Proteger escritura con Mutex e inicializar variable compartida
-    
-    
-    // TO-DO Notificar a Hilo C
+
+    // Proteger escritura con Mutex e inicializar variable compartida
+    pthread_mutex_lock(&mutex_variable);
+    variable_compartida = cifra_a;
+    printf("[Hilo A - Dev: Aaron Zarraga] Escribe Cifra 1 = %d en variable_compartida\n", variable_compartida);
+    pthread_mutex_unlock(&mutex_variable);
+
+    // Notificar a Hilo C
+    sem_post(&semA_C);
     return NULL;
 }
 
@@ -65,19 +69,30 @@ void* HiloC(void* arg) {
 int main(int argc, char *argv[]) {
     pthread_t hA, hB, hC;
 
-    // TO-DO Inicialización de Mutex y Semáforos
-
+    // Inicialización de Mutex y Semáforos
+    // sem_init(sem, pshared=0 [local al proceso], valor_inicial=0)
+    pthread_mutex_init(&mutex_variable, NULL);
+    sem_init(&semA_C, 0, 0);
+    sem_init(&semC_B, 0, 0);
+    sem_init(&semB_C, 0, 0);
 
     printf("=== INICIO DE LA PRUEBA DE FUEGO ===\n\n");
 
-    // TO-DO Creación de hilos
+    // Creación de hilos en orden inverso para probar la sincronización
+    pthread_create(&hC, NULL, HiloC, NULL);
+    pthread_create(&hB, NULL, HiloB, NULL);
+    pthread_create(&hA, NULL, HiloA, NULL);
 
+    // Esperar a que terminen
+    pthread_join(hA, NULL);
+    pthread_join(hB, NULL);
+    pthread_join(hC, NULL);
 
-    // TO-DO Esperar a que terminen
-
-
-    // TO-DO Destrucción de recursos
-
+    // Destrucción de recursos
+    sem_destroy(&semA_C);
+    sem_destroy(&semC_B);
+    sem_destroy(&semB_C);
+    pthread_mutex_destroy(&mutex_variable);
 
     printf("\n=== FIN DE LA EJECUCIÓN ===\n");
     return 0;
